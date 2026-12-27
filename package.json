@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "esbuild main.js --bundle --outfile=bundle.js"
+    "build": "esbuild main.js --bundle --loader:.glb=binary --outfile=bundle.js"
   },
   "repository": {
     "type": "git",
