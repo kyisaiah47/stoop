@@ -15,7 +15,7 @@ export async function mantle(){
  f.frustumCulled=false
  scene.pose=(t,d,roll,grab=0,stroke=0)=>{
  scene.rotation.z=roll
- bone('neck').rotation.set(.11*d-.08*grab,.7*roll,-.16+.09*Math.sin(t*2))
+ bone('neck').rotation.set(.19*d-.08*grab,.7*roll,-.46+.06*Math.sin(t*2))
  bone('tail').rotation.x=-.07+.09*Math.sin(t*3)
  for(let s of [-1,1]){
  let j=s>0?'R':'L',wave=stroke*.4*Math.sin(t*14)+.068*Math.sin(t*3)

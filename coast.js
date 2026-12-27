@@ -27,7 +27,8 @@ function material(shader){
  #include <colorspace_fragment>
  }`})
 }
-const shore=z=>83+.31*z+11*sin(z*.063)+5*sin(z*.133)
+const shore=z=>98+.39*z+24*cos(.035*z+3.75)+11*sin(z*.063)+5*sin(z*.133)
+const expFall=(y,z)=>Math.exp(-((y-37)**2/820+(z+122)**2/460))
 const height=z=>96+6*sin(z*.04)+2*sin(z*.17)
 export function coast(s){
  U.clock={value:0}
@@ -40,7 +41,7 @@ export function coast(s){
  const sea=new T.Mesh(new T.PlaneGeometry(3500,3500),material(`
  vec2 p=world.xz;
  float dt=clock*.64;
- float dist=83.+p.y*.31+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
+ float dist=98.+p.y*.39+24.*cos(.035*p.y+3.75)+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
  float sand=noise2(.08*p);
  float reef=noise2(.21*p+3.*sand);
  float shallow=1.-smoothstep(3.,96.,dist+37.*(sand-.5));
@@ -65,7 +66,7 @@ export function coast(s){
  for(let j=0;j<=136;j++){
  let v=j/132,y=v*height(z)-2+sin(z*.17+v*2)*.47
  let crack=pow(abs(sin(y*.29+sin(.04*z)+.16*sin(z*.38))),12)
- let x=shore(z)+3.7*sin(y*.054+z*.056)+2.8*Math.tanh(2.7*sin(z*.27+.46*sin(.12*y)))+.6*crack+.63*Math.tanh(4*sin(.41*y+.06*z))+.35*rand()
+ let x=shore(z)+7.2*expFall(y,z)+3.7*sin(y*.054+z*.056)+2.8*Math.tanh(2.7*sin(z*.27+.46*sin(.12*y)))+.6*crack+.63*Math.tanh(4*sin(.41*y+.06*z))+.35*rand()
  if(j>132){x+=(j-132)*31;y=height(z)-1}
  let k=verts.length/3
  verts.push(x,y,z)
@@ -84,7 +85,7 @@ export function coast(s){
  const uv=[]
  for(let i=0;i<verts.length;i+=3)uv.push((verts[i+2]+.28*verts[i])/37,verts[i+1]/37)
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- const stone=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:1,map,normalMap:tex(cut),normalScale:new T.Vector2(.72,.72)})
+ const stone=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:1,map,normalMap:tex(cut),normalScale:new T.Vector2(.49,.49)})
  stone.onBeforeCompile=sh=>{
  sh.uniforms.uNf=U.uNf
  sh.vertexShader='varying vec3 cliff;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncliff=position;')

@@ -18,12 +18,12 @@ height=noise(7)*16+noise(21,13)*5+noise(35,41)*3+noise(81)*1.2+noise(147)*.71+no
 weather=noise(6,4)
 for k in [3,5,9,15,29,56,104]:
  f=(v+warp*.26+noise(k,2)*.0007)*k
- s=np.tanh(np.sin(6.28*f)*11)
- height+=s*19/k*(.55+noise(6,7)*.3)
- height-=channel(f,.025)*np.maximum(.15,1+noise(5,9))*25/k
+ s=np.tanh(np.sin(6.28*f)*5)
+ height+=s*8/k*(.55+noise(6,7)*.3)
+ height-=channel(f,.025)*np.maximum(.0,.4+noise(5,9))*8/k
 for k in [6,11,19]:
  t=x*k+.5*noise(4,3)
- height-=channel(t,.014)*np.maximum(0,1+noise(7,9))*23/k
+ height-=channel(t,.014)*np.maximum(0,.24+noise(7,9))*6/k
 height+=np.tanh(noise(17,7)*9)*2.8+np.tanh(noise(64)*3)*.45
 height=gaussian_filter(height,.47*S,mode='wrap')
 def relief(arr,a,b):
@@ -42,5 +42,5 @@ for angle in np.arange(16)*np.pi/8:
   horizon=np.maximum(horizon,(ahead-height)*.59/d)
  occlusion+=horizon/np.sqrt(1+horizon*horizon)/16
 mineral=np.clip(.4*noise(47,7)+weather,.0,1)
-shade=np.clip((1.14-occlusion*1.4+.037*noise(300)+.062*noise(23,38)),.18,1.16)
-save(shade[:,:,None]*(np.array([.91,.83,.72])-mineral[:,:,None]*[.02,.09,.14]),'chalk')
+shade=np.clip((1.14-occlusion*1.05+.037*noise(300)+.062*noise(23,38)),.18,1.16)
+save(shade[:,:,None]*(np.array([.97,.89,.78])-mineral[:,:,None]*[.02,.09,.14]),'chalk')

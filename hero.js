@@ -35,10 +35,10 @@ ribbon.frustumCulled=false;s.add(ribbon)
 function tow(t){
  let a=silk.attributes.position
  for(let i=0;i<=100;i++){
- let u=i/100,phase=18*u-6*t
+ let u=i/100,phase=11*u-6*t
  for(let k=0;k<2;k++){
- let w=(k-.5)*.34*(.4+sin(u*2.9))
- a.setXYZ(i*2+k,drone.position.x-u*5.3+.41*sin(phase)*u+w*cos(phase),drone.position.y-.22-u*2.15+.21*sin(phase+.74)+w*sin(phase),drone.position.z+u*6+w)
+ let w=(k-.5)*.41*(.25+sin(u*2.8))*(1-u**8)
+ a.setXYZ(i*2+k,drone.position.x-u*6.25+.73*sin(phase)*sin(u*3.14)+w*cos(phase),drone.position.y-.22-u*2.25+.18*sin(phase+.74)*u+w*sin(phase),drone.position.z+u*6.1+w)
  }
  }
  a.needsUpdate=true;silk.computeVertexNormals()
@@ -63,10 +63,10 @@ export async function start(){
  let {p,pitch,yaw,fold,roll}=b
  f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.53;f.rotation.x=pitch
  c.rotation.set(pitch*.57-.131,-yaw,-roll*.085,'YXZ')
- c.position.copy(p).add(new V(.23,.139,.37).applyQuaternion(c.quaternion))
+ c.position.copy(p).add(new V(.219,.126,.348).applyQuaternion(c.quaternion))
  c.fov=52+.16*(b.speed-18);c.updateProjectionMatrix()
  drone.position.set(5.55+3*sin(.74*t)-5*t,84.1-8*sin(.37*t)-.96*t,-16-19*t)
- drone.rotation.set(.07,.27*sin(t),-.18*cos(t))
+ drone.rotation.set(.07,.45+.27*sin(t),-.18*cos(t))
  water(t);tow(t)
  r.render(s,c)
  const shot=new URLSearchParams(location.search).get("shot");if(shot&&!active)r.domElement.toBlob(blob=>fetch("/"+shot,{method:"POST",body:blob}))
