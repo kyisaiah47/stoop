@@ -1,3 +1,5 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import stoneBytes from './art/stone.glb'
 import chalk from './art/chalk.jpg'
 import cut from './art/cut.jpg'
 import * as THREE from 'three'
@@ -16,7 +18,11 @@ uniform sampler2D uNf;
 uniform float clock;
 varying vec3 world;
 float noise2(vec2 p){return texture2D(uNf,p/32.).r;}
-vec3 haze(vec3 col,float d){return mix(col,vec3(.66,.77,.91),1.-exp(-d*.00105));}
+vec2 slope(vec2 p){
+ float v=noise2(p);
+ return (vec2(noise2(p+vec2(.084,0)),noise2(p+vec2(0,.084)))-v)*11.9;
+}
+vec3 haze(vec3 col,float d){return mix(col,vec3(.66,.77,.91),1.-exp(-d*.00061));}
 `
 function material(shader){
  return new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:`
@@ -30,12 +36,13 @@ function material(shader){
 const shore=z=>98+.39*z+24*cos(.035*z+3.75)+11*sin(z*.063)+5*sin(z*.133)
 const expFall=(y,z)=>Math.exp(-((y-37)**2/820+(z+122)**2/460))
 const height=z=>96+6*sin(z*.04)+2*sin(z*.17)
-export function coast(s){
+export async function coast(s){
+ const kit=(await new GLTFLoader().parseAsync(stoneBytes.buffer,'')).scene
  U.clock={value:0}
  const sky=new T.Mesh(new T.SphereGeometry(2000,48,24),material(`
  float a=length(ray-normalize(vec3(-.74,.085,-1.)));
- vec3 col=mix(vec3(.72,.78,.87),vec3(.16,.44,.8),smoothstep(-.09,.27,ray.y));
- col+=vec3(1.,.63,.31)*(.023/(.06+a*a)+1.5*exp(-a*26.));
+ vec3 col=mix(vec3(.72,.78,.87),vec3(.16,.44,.8),smoothstep(-.09,.24,ray.y));
+ col+=vec3(1.,.63,.31)*(.016/(.075+a*a)+1.5*exp(-a*26.));
  `))
  s.add(sky)
  const sea=new T.Mesh(new T.PlaneGeometry(3500,3500),material(`
@@ -51,10 +58,19 @@ export function coast(s){
  float fine=noise2(q*2.3-dt*.65)-.5;
  vec3 col=mix(vec3(.008,.111,.197),vec3(.006,.49,.49)*(.32+1.21*smoothstep(.21,.73,reef)),shallow);
  col*=.75+.55*sw+.8*rip;
- float spark=exp(-16.*pow(abs(ray.x+.57),2.));
- col+=vec3(1.,.89,.72)*spark*(.075+3.3*smoothstep(.15,.29,rip+fine*.65));
- col+=vec3(.21,.28,.32)*smoothstep(.18,.41,rip+fine*.74);
- col=mix(col,vec3(.91,.98,1.),smoothstep(2.,-3.,dist-4.*sw+2.*sin(dt+p.y*.35))*(.6+rip));
+ vec2 n=slope(p*.19+dt*.16)*.65+slope(p.yx*.37-vec2(dt*.24,-dt*.13))*.57+slope(p*1.4-dt*.4)*.34;
+ n*=mix(.165,.042,smoothstep(70.,485.,d));
+ vec3 normal=normalize(vec3(-n.x,1.,-n.y));
+ float fresnel=pow(1.-max(0.,dot(normal,-ray)),4.);
+ col*=vec3(.72,.78,.87);
+ col+=vec3(.37,.53,.68)*fresnel*.65;
+ vec3 H=normalize(normalize(vec3(-.64,.155,-1.))-ray);
+ float nh=max(dot(normal,H),0.);
+ float glitter=pow(nh,660.)*4.+pow(nh,125.)*.68;
+ col+=vec3(1.,.82,.59)*glitter;
+ float drain=dist-1.2*sin(dt+.34*p.y)-4.*sw;
+ float foam=(1.-smoothstep(-2.,8.,drain))*(.46+.73*rip)+.78*exp(-.13*abs(drain-8.))*smoothstep(.49,.73,reef+rip);
+ col=mix(col,vec3(.81,.91,.95),clamp(foam,0.,1.));
  col=haze(col,d);
  `))
  sea.rotation.x=-Math.PI/2;s.add(sea)
@@ -99,7 +115,7 @@ export function coast(s){
  }
  const cliffs=new T.Mesh(geo,stone);cliffs.castShadow=cliffs.receiveShadow=true;s.add(cliffs)
  function swarm(n,shape,base,place){
- let group=new T.InstancedMesh(shape,new T.MeshStandardMaterial({color:base}),n),tmp=new T.Object3D()
+ let group=new T.InstancedMesh(shape,new T.MeshStandardMaterial({color:base,vertexColors:true,side:T.DoubleSide}),n),tmp=new T.Object3D()
  for(let i=0;i<n;i++){
  let z=70-500*rand(),r=rand()
  place(tmp,z,r);tmp.rotation.y=rand()*6;tmp.updateMatrix();group.setMatrixAt(i,tmp.matrix)
@@ -107,11 +123,12 @@ export function coast(s){
  }
  group.castShadow=group.receiveShadow=true;s.add(group)
  }
- swarm(640,new T.DodecahedronGeometry(1,2),0xb2a18a,(m,z,r)=>{
- let a=.5+r**4*8;m.position.set(shore(z)-rand()**3*16,0,z);m.scale.set(a,a*(.6+rand()),a*.91);m.rotation.z=rand()*.7
+ for(let i=0;i<4;i++)swarm(53,kit.getObjectByName('Fallen'+i).geometry,0xffffff,(m,z,r)=>{
+ let a=.31+r**5*6.2;m.position.set(shore(z)-1-rand()**3*17,-.4,z);m.scale.set(a,a*(.52+rand()),a*.91);m.rotation.z=rand()*.57
  })
- swarm(2400,new T.IcosahedronGeometry(1,0),0x898338,(m,z,r)=>{
- m.position.set(shore(z)+rand()*19,height(z)-1,z);m.scale.set(r*4,r*2.6,r*3)
+ swarm(540,kit.getObjectByName('Thyme').geometry,0xffffff,(m,z,r)=>{
+ z=47-228*rand()
+ m.position.set(shore(z)+rand()*13,height(z)-1.4,z);m.scale.set(r*3.2,r*2.17,r*2.85)
  })
  return t=>U.clock.value=t
 }

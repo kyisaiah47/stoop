@@ -14,8 +14,9 @@ sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,far:650})
 sun.shadow.normalBias=.22
 s.add(sun,sun.target,new T.HemisphereLight(0xd9e8ff,0x9aaec7,1.65))
-let water=coast(s)
+async function setup(){let water=await coast(s)
 const ready= new Promise(resolve=>T.DefaultLoadingManager.onLoad=resolve)
+return {water,ready}}
 const drone=new T.Group()
 s.add(drone)
 function part(g,col,x,y,z){
@@ -43,8 +44,9 @@ function tow(t){
  }
  a.needsUpdate=true;silk.computeVertexNormals()
 }
-export async function start(){
- const f=await mantle();await ready;s.add(f)
+export async function start(){return launch()}
+async function launch(){
+ const {water,ready}=await setup();const f=await mantle();await ready;s.add(f)
  let b=pilot(),mx=0,my=0,held=false,last=0,active=location.search.includes('play'),frames=[]
  b.p.set(0,89,0);b.speed=18;b.pitch=-.22;b.fold=.94
  onpointerdown=()=>{held=true;active=true}
