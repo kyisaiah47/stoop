@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mantle} from './mantle'
 import {coast} from './coast'
 import {pilot,fly,V,sin,cos,min,max} from './flight'
-const r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(52,16/9,.018,2800)
+const r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(52,16/9,.033,4800)
 r.setSize(1920,1080,false)
 r.domElement.style='width:min(100vw,177.77778vh);height:auto;display:block;margin:auto'
 document.body.append(r.domElement)
@@ -68,7 +68,7 @@ async function launch(){
  window.stats=()=>({frames:frames.length,fps:frames.length/frames.reduce((a,b)=>a+b,0),p95:frames.slice().sort((a,b)=>a-b)[Math.floor(.95*frames.length)],tri:r.info.render.triangles,width:r.domElement.width,height:r.domElement.height})
  function draw(ms){
  let dt=last?(ms-last)*.001:0;last=ms
- if(dt&&dt<1)frames.push(dt)
+ if(dt)frames.push(dt)
  let t=b.t
  if(review||active)for(let left=min(.08,dt);left>0;left-=1/120){
  let auto=review&& !active
@@ -79,10 +79,10 @@ async function launch(){
  back+=(max(0,.94-fold)-back)*(1-Math.exp(-dt*3.4))
  f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.53*(1-back);f.rotation.x=pitch
  c.rotation.set(pitch*.49-.15,-lag,-roll*.085,'YXZ')
- c.position.copy(p).add(new V(.22,.122,.329).applyQuaternion(c.quaternion))
+ c.position.copy(p).add(new V(.22-.187*back,.122+.31*back,.329+1.04*back).applyQuaternion(c.quaternion))
  c.fov=52+.16*(b.speed-18);c.updateProjectionMatrix()
  let lead=16+5*sin(1.4*t)
- drone.position.set(5.9+lead*sin(yaw)-4*sin(t*1.64),-4.9+pitch*6+1.32+1.6*sin(t),-lead*cos(yaw)).add(p)
+ drone.position.set(5.9+lead*sin(yaw)-3.1*sin(t*1.64)-2*back,-4.9+pitch*6+1.32+2.6*back+1.35*sin(t),-lead*cos(yaw)).add(p)
  drone.rotation.set(.07,.45+.27*sin(t),-.18*cos(t))
  water(t);tow(t)
  r.render(s,c)

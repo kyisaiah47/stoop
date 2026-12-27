@@ -22,7 +22,7 @@ vec2 slope(vec2 p){
  float v=noise2(p);
  return (vec2(noise2(p+vec2(.084,0)),noise2(p+vec2(0,.084)))-v)*11.9;
 }
-vec3 haze(vec3 col,float d){return mix(col,vec3(.63,.73,.83),1.-exp(-d*.00045));}
+vec3 haze(vec3 col,float d){return mix(col,vec3(.63,.73,.83),1.-exp(-d*.00061));}
 `
 function material(shader){
  return new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:`
@@ -39,13 +39,13 @@ const height=z=>94+6*sin(z*.04)+2*sin(z*.17)
 export async function coast(s){
  const kit=(await new GLTFLoader().parseAsync(stoneBytes.buffer,'')).scene
  U.clock={value:0}
- const sky=new T.Mesh(new T.SphereGeometry(2000,48,24),material(`
+ const sky=new T.Mesh(new T.SphereGeometry(4400,48,24),material(`
  float a=length(ray-normalize(vec3(-.88,.05,-1.)));
  vec3 col=mix(vec3(.72,.78,.87),vec3(.16,.44,.8),smoothstep(-.09,.24,ray.y));
  col+=vec3(1.,.63,.31)*(.016/(.075+a*a)+1.5*exp(-a*26.));
  `))
  s.add(sky)
- const sea=new T.Mesh(new T.PlaneGeometry(3500,3500),material(`
+ const sea=new T.Mesh(new T.PlaneGeometry(7200,7200),material(`
  vec2 p=world.xz;
  float dt=clock*.64;
  float dist=118.+p.y*.46+25.*cos(.035*p.y+3.75)+24.*sin(.012*p.y)+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
@@ -59,14 +59,14 @@ export async function coast(s){
  vec3 col=mix(vec3(.008,.111,.197),vec3(.006,.49,.49)*(.32+1.21*smoothstep(.21,.73,reef)),shallow);
  col*=.75+.55*sw+.8*rip;
  vec2 n=slope(p*.19+dt*.16)*.65+slope(p.yx*.37-vec2(dt*.24,-dt*.13))*.57+slope(p*1.4-dt*.4)*.34;
- n*=mix(.191,.069,smoothstep(70.,485.,d));
+ n*=mix(.214,.095,smoothstep(70.,485.,d));
  vec3 normal=normalize(vec3(-n.x,1.,-n.y));
  float fresnel=pow(1.-max(0.,dot(normal,-ray)),4.);
  col*=vec3(.62,.75,.90);
  col+=vec3(.37,.53,.68)*fresnel*.65;
- vec3 H=normalize(normalize(vec3(-.82,.133,-1.))-ray);
+ vec3 H=normalize(normalize(vec3(-.82,.10,-1.))-ray);
  float nh=max(dot(normal,H),0.);
- float glitter=pow(nh,910.)*1.9+pow(nh,145.)*.32;
+ float glitter=pow(nh,910.)*1.4+pow(nh,145.)*.19;
  col+=vec3(1.,.82,.59)*glitter;
  float drain=dist-1.2*sin(dt+.34*p.y)-4.*sw;
  float foam=(1.-smoothstep(-2.,8.,drain))*(.46+.73*rip)+.78*exp(-.13*abs(drain-8.))*smoothstep(.49,.73,reef+rip);
@@ -130,9 +130,9 @@ export async function coast(s){
  z=47-228*rand()
  m.position.set(shore(z)+rand()*13,height(z)-1.4,z);m.scale.set(r*3.2,r*2.17,r*2.85)
  })
- const ledge=-98
+ const ledge=-123
  const man=new T.Group();s.add(man)
- man.position.set(shore(ledge)+3,height(ledge)+.3,ledge)
+ man.position.set(shore(ledge)+3,height(ledge)-.7,ledge)
  function limb(x,y,z,x2,y2,z2,r,col){
  let a=new T.Vector3(x,y,z),b=new T.Vector3(x2,y2,z2)
  let m=new T.Mesh(new T.CapsuleGeometry(r,a.distanceTo(b),5,10),new T.MeshStandardMaterial({color:col}))
