@@ -52,7 +52,7 @@ function plumage(parent,emit){
 export function falcon(){
  let bird=new T.Group(),head=joint(bird,0,.024,-.148),parts=[]
  // Continuous contour from brow to rump, with a pale barred breast
- const rings=[[-.211,.002,.023],[-.205,.025,.024],[-.188,.046,.024],[-.155,.055,.022],[-.125,.056,.014],[-.085,.07,.002],[-.034,.079,-.004],[.025,.073,-.007],[.083,.055,-.008],[.15,.03,-.009],[.19,.003,-.01]]
+ const rings=[[-.211,.002,.023],[-.205,.025,.024],[-.188,.046,.024],[-.155,.055,.022],[-.125,.056,.014],[-.085,.07,.002],[-.034,.073,-.002],[.025,.067,-.005],[.083,.055,-.008],[.15,.03,-.009],[.19,.003,-.01]]
  const contour=new T.CatmullRomCurve3(rings.map(v=>new T.Vector3(...v)))
  const skin=(u,a)=>{
  let {x:z,y:r,z:h}=contour.getPoint(u)
@@ -63,8 +63,8 @@ export function falcon(){
  let a=(j/48-1)*PI,v=skin(i/100,a),k=P.length/3
  P.push(...v.toArray())
  const bib=Math.abs(a)>1.36+.87*Math.exp(-(((i-20)/4)**2))+.07*sin(i*.82)+.32*Math.max(0,1-i/22)
- const bar=sin(i*.94+2*sin(a*6)+.2*cos(j*5))>.71&&i>34
- C.push(...new T.Color(bib?bar?0x695747:ivory:i<32?hood:slate).multiplyScalar(.85+.13*sin(k*243)).toArray())
+ const bar=sin(i*1.35+.5*sin(a*9)+.3*cos(j*3))+.34*sin(j*1.25+i*.16)>.84&&i>34
+ C.push(...new T.Color(bib?bar?0x675949:ivory:i<32?hood:slate).multiplyScalar(.85+.13*sin(k*243)).toArray())
  if(i*j)I.push(k-98,k-97,k,k-98,k,k-1)
  }
  let skinGeo=new T.BufferGeometry()
@@ -86,7 +86,7 @@ export function falcon(){
  oval(head,gold,.047*s,.005,-.030,.007,.010,.010)
  oval(head,0x100d0a,.049*s,.005,-.031,.006,.008,.008)
  oval(head,0xffffff,.054*s,.008,-.035,.0009,.0009,.0009)
- const arm=joint(side,.042,.018,-.067),hand=joint(arm,.205,.004,-.02)
+ const arm=joint(side,.042,.016,-.067),hand=joint(arm,.205,.004,-.02)
  plumage(arm,f=>{
  for(let row=0;row<4;row++)for(let i=0;i<15;i++){
  let u=i/14
@@ -133,7 +133,7 @@ export function falcon(){
  tail.scale.x=1-.49*dive+.38*grab
  for(let {arm,hand,leg,digits,s} of parts){
  arm.rotation.set(0,-1.414*dive,(.09+flex+s*bank*.21)*(1-dive)+.035*dive,"YZX")
- hand.rotation.set(.13*grab,-.57*dive-.23*dive*(1-dive),(.035+.085*sin(4*PI*t/3-.8)+.24*grab)*(1-dive)-.105*dive,"YZX")
+ hand.rotation.set(.13*grab,-.57*dive-.23*dive*(1-dive),(.035+.13*sin(4*PI*t/3-.8)+.24*grab)*(1-dive)-.155*dive,"YZX")
  hand.rotation.z+=.12*sin(t*PI*2-.4)*(1-dive)*grab
  arm.scale.x=1-.26*dive
  arm.scale.z=1-.52*dive

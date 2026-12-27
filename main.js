@@ -10,8 +10,8 @@ let last=0,samples=[]
 function render(ms,fixed){
  let t=fixed??+(location.hash.slice(1)||ms/1000)%6
  bird.pose(t,smooth(t,1,2.1)-smooth(t,3.2,3.95),.36*Math.sin(t*Math.PI/3),smooth(t,3.5,4)-smooth(t,4.3,4.9))
- let a=.62+1.1*Math.sin(t*1.04719755)
- camera.position.set(1.02*Math.sin(a),.46*Math.cos(t*1.04719755-1.05),1.02*Math.cos(a));camera.lookAt(0,0,0)
+ let a=1.06+1.02*Math.sin(t*1.04719755)
+ camera.position.set(1.42*Math.sin(a),.56*Math.cos(t*1.04719755-1.05),1.42*Math.cos(a));camera.lookAt(0,0,0)
  renderer.render(scene,camera)
  if(fixed!=null)return; if(last)samples.push(ms-last);last=ms
  if(samples.length===120){document.title='STOOP '+(120000/samples.reduce((a,b)=>a+b)).toFixed(1)+' fps';samples=[]}
