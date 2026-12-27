@@ -8,8 +8,8 @@ r.domElement.style='width:min(100vw,177.77778vh);height:auto;display:block;margi
 document.body.append(r.domElement)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
 s.fog=new T.FogExp2(0xb7cee5,.002)
-const sun=new T.DirectionalLight(0xffdeb3,3.7)
-sun.position.set(-150,151,-123);sun.castShadow=true
+const sun=new T.DirectionalLight(0xffdeb3,4.2)
+sun.position.set(-210,138,-58);sun.castShadow=true
 sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,far:650})
 sun.shadow.normalBias=.22
@@ -48,10 +48,10 @@ ribbon.frustumCulled=false;s.add(ribbon)
 function tow(t){
  let a=silk.attributes.position
  for(let i=0;i<=100;i++){
- let u=i/100,phase=10*u-4*t
+ let u=i/100,phase=18*u-4*t
  for(let k=0;k<2;k++){
  let w=(k-.5)*.39*(.42+sin(u*2.8))*(1-u**8)
- a.setXYZ(i*2+k,drone.position.x-u*7.35+.46*sin(phase)*sin(u*3.14)+w*(.8+.39*cos(phase)),drone.position.y-.22-u*1.94+.18*sin(phase+.74)*u+w*(.56*sin(phase)-.62),drone.position.z+u*6.1+w)
+ a.setXYZ(i*2+k,drone.position.x-u*7.35+.46*sin(phase)*sin(u*3.14)+w*(.44+.57*cos(phase)),drone.position.y-.22-u*1.94+.16*sin(phase+.74)*Math.sqrt(u)+w*(.63*sin(phase)-.46),drone.position.z+u*6.1+w)
  }
  }
  a.needsUpdate=true;silk.computeVertexNormals()
