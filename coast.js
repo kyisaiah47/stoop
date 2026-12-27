@@ -22,7 +22,7 @@ vec2 slope(vec2 p){
  float v=noise2(p);
  return (vec2(noise2(p+vec2(.084,0)),noise2(p+vec2(0,.084)))-v)*11.9;
 }
-vec3 haze(vec3 col,float d){return mix(col,vec3(.66,.77,.91),1.-exp(-d*.00061));}
+vec3 haze(vec3 col,float d){return mix(col,vec3(.63,.73,.83),1.-exp(-d*.00045));}
 `
 function material(shader){
  return new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:`
@@ -33,14 +33,14 @@ function material(shader){
  #include <colorspace_fragment>
  }`})
 }
-const shore=z=>98+.39*z+24*cos(.035*z+3.75)+11*sin(z*.063)+5*sin(z*.133)
+const shore=z=>118+.42*z+25*cos(.035*z+3.75)+24*sin(.012*z)+11*sin(z*.063)+5*sin(z*.133)
 const expFall=(y,z)=>Math.exp(-((y-37)**2/820+(z+122)**2/460))
-const height=z=>96+6*sin(z*.04)+2*sin(z*.17)
+const height=z=>94+6*sin(z*.04)+2*sin(z*.17)
 export async function coast(s){
  const kit=(await new GLTFLoader().parseAsync(stoneBytes.buffer,'')).scene
  U.clock={value:0}
  const sky=new T.Mesh(new T.SphereGeometry(2000,48,24),material(`
- float a=length(ray-normalize(vec3(-.74,.085,-1.)));
+ float a=length(ray-normalize(vec3(-.88,.05,-1.)));
  vec3 col=mix(vec3(.72,.78,.87),vec3(.16,.44,.8),smoothstep(-.09,.24,ray.y));
  col+=vec3(1.,.63,.31)*(.016/(.075+a*a)+1.5*exp(-a*26.));
  `))
@@ -48,10 +48,10 @@ export async function coast(s){
  const sea=new T.Mesh(new T.PlaneGeometry(3500,3500),material(`
  vec2 p=world.xz;
  float dt=clock*.64;
- float dist=98.+p.y*.39+24.*cos(.035*p.y+3.75)+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
+ float dist=118.+p.y*.42+25.*cos(.035*p.y+3.75)+24.*sin(.012*p.y)+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
  float sand=noise2(.08*p);
  float reef=noise2(.21*p+3.*sand);
- float shallow=1.-smoothstep(3.,96.,dist+37.*(sand-.5));
+ float shallow=1.-smoothstep(3.,96.,dist+56.*(sand-.5));
  float sw=noise2(p*.36+vec2(dt*.4,0));
  vec2 q=p*vec2(.76,1.73)+sw*1.8;
  float rip=noise2(q+vec2(dt,-dt*.6))-.5;
@@ -59,14 +59,14 @@ export async function coast(s){
  vec3 col=mix(vec3(.008,.111,.197),vec3(.006,.49,.49)*(.32+1.21*smoothstep(.21,.73,reef)),shallow);
  col*=.75+.55*sw+.8*rip;
  vec2 n=slope(p*.19+dt*.16)*.65+slope(p.yx*.37-vec2(dt*.24,-dt*.13))*.57+slope(p*1.4-dt*.4)*.34;
- n*=mix(.165,.042,smoothstep(70.,485.,d));
+ n*=mix(.191,.069,smoothstep(70.,485.,d));
  vec3 normal=normalize(vec3(-n.x,1.,-n.y));
  float fresnel=pow(1.-max(0.,dot(normal,-ray)),4.);
- col*=vec3(.72,.78,.87);
+ col*=vec3(.62,.75,.90);
  col+=vec3(.37,.53,.68)*fresnel*.65;
- vec3 H=normalize(normalize(vec3(-.64,.155,-1.))-ray);
+ vec3 H=normalize(normalize(vec3(-.82,.133,-1.))-ray);
  float nh=max(dot(normal,H),0.);
- float glitter=pow(nh,660.)*4.+pow(nh,125.)*.68;
+ float glitter=pow(nh,910.)*1.9+pow(nh,145.)*.32;
  col+=vec3(1.,.82,.59)*glitter;
  float drain=dist-1.2*sin(dt+.34*p.y)-4.*sw;
  float foam=(1.-smoothstep(-2.,8.,drain))*(.46+.73*rip)+.78*exp(-.13*abs(drain-8.))*smoothstep(.49,.73,reef+rip);
@@ -82,7 +82,7 @@ export async function coast(s){
  for(let j=0;j<=136;j++){
  let v=j/132,y=v*height(z)-2+sin(z*.17+v*2)*.47
  let crack=pow(abs(sin(y*.29+sin(.04*z)+.16*sin(z*.38))),12)
- let x=shore(z)+7.2*expFall(y,z)+3.7*sin(y*.054+z*.056)+2.8*Math.tanh(2.7*sin(z*.27+.46*sin(.12*y)))+.6*crack+.63*Math.tanh(4*sin(.41*y+.06*z))+.35*rand()
+ let x=shore(z)+7.2*expFall(y,z)+6.*sin(y*.054+z*.056)+2.8*Math.tanh(2.7*sin(z*.27+.46*sin(.12*y)))+.6*crack+.63*Math.tanh(4*sin(.41*y+.06*z))+.35*rand()
  if(j>132){x+=(j-132)*31;y=height(z)-1}
  let k=verts.length/3
  verts.push(x,y,z)
@@ -130,5 +130,19 @@ export async function coast(s){
  z=47-228*rand()
  m.position.set(shore(z)+rand()*13,height(z)-1.4,z);m.scale.set(r*3.2,r*2.17,r*2.85)
  })
+ const ledge=-139
+ const man=new T.Group();s.add(man)
+ man.position.set(shore(ledge)+5,height(ledge)-1,ledge)
+ function limb(x,y,z,x2,y2,z2,r,col){
+ let a=new T.Vector3(x,y,z),b=new T.Vector3(x2,y2,z2)
+ let m=new T.Mesh(new T.CapsuleGeometry(r,a.distanceTo(b),5,10),new T.MeshStandardMaterial({color:col}))
+ m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize());m.castShadow=true;man.add(m)
+ }
+ for(let j of [-1,1])limb(0,.1,j*.22,0,.85,j*.115,.099,0x35373b)
+ limb(0,.87,0,0,1.38,0,.23,0xb27332)
+ limb(0,1.65,0,0,1.73,0,.124,0x453722)
+ limb(0,1.38,.14,-.26,1.75,.48,.078,0xab6c29)
+ limb(0,1.38,-.17,.09,1,-.36,.072,0x915231)
+ man.scale.setScalar(1.35)
  return t=>U.clock.value=t
 }

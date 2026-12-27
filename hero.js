@@ -8,12 +8,12 @@ r.domElement.style='width:min(100vw,177.77778vh);height:auto;display:block;margi
 document.body.append(r.domElement)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
 s.fog=new T.FogExp2(0xb7cee5,.002)
-const sun=new T.DirectionalLight(0xffdfb3,2.87)
+const sun=new T.DirectionalLight(0xffdeb3,3.7)
 sun.position.set(-150,151,-123);sun.castShadow=true
 sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,far:650})
 sun.shadow.normalBias=.22
-s.add(sun,sun.target,new T.HemisphereLight(0xd9e8ff,0x9aaec7,1.65))
+s.add(sun,sun.target,new T.HemisphereLight(0xd9e8ff,0x9aaec7,1.43))
 async function setup(){let water=await coast(s)
 const ready= new Promise(resolve=>T.DefaultLoadingManager.onLoad=resolve)
 return {water,ready}}
@@ -30,16 +30,28 @@ for(let x of [-1,1])for(let z of [-1,1]){
  let rotor=part(new T.CylinderGeometry(.36,.36,.009,28),0xc1c0bc,x*.58,.14,z*.48)
  rotor.material.transparent=true;rotor.material.opacity=.42
 }
+for(let x of [-1,1]){
+ part(new T.CylinderGeometry(.017,.016,.4),0x45464b,x*.24,-.24,.17).rotation.z=x*.32
+ part(new T.CylinderGeometry(.02,.02,.47),0xebede9,x*.29,-.43,.12).rotation.x=Math.PI*.5
+}
+part(new T.CylinderGeometry(.077,.07,.08),0x101315,0,-.15,.34).rotation.x=Math.PI*.5
 const silk=new T.PlaneGeometry(1,1,1,100)
-let ribbon=new T.Mesh(silk,new T.MeshStandardMaterial({color:0xff4e39,emissive:0x84211a,side:T.DoubleSide,roughness:.46}))
+let ribbon=new T.Mesh(silk,new T.MeshStandardMaterial({color:0xff4e39,emissive:0x84211a,side:T.DoubleSide,roughness:.4,transparent:true,opacity:.89}))
+ribbon.material.onBeforeCompile=sh=>{
+ sh.vertexShader='varying vec2 silkUV;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsilkUV=uv;')
+ sh.fragmentShader='varying vec2 silkUV;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float edge=pow(abs(silkUV.x*2.-1.),8.);
+ diffuseColor.rgb+=vec3(1.,.39,.25)*(.11+.065*sin(43.*silkUV.x+sin(silkUV.y*51.))+.41*edge);
+ `)
+}
 ribbon.frustumCulled=false;s.add(ribbon)
 function tow(t){
  let a=silk.attributes.position
  for(let i=0;i<=100;i++){
- let u=i/100,phase=11*u-6*t
+ let u=i/100,phase=14*u-4*t
  for(let k=0;k<2;k++){
- let w=(k-.5)*.41*(.25+sin(u*2.8))*(1-u**8)
- a.setXYZ(i*2+k,drone.position.x-u*6.25+.73*sin(phase)*sin(u*3.14)+w*cos(phase),drone.position.y-.22-u*2.25+.18*sin(phase+.74)*u+w*sin(phase),drone.position.z+u*6.1+w)
+ let w=(k-.5)*.34*(.42+sin(u*2.8))*(1-u**8)
+ a.setXYZ(i*2+k,drone.position.x-u*6.55+.46*sin(phase)*sin(u*3.14)+w*cos(phase),drone.position.y-.22-u*1.94+.18*sin(phase+.74)*u+w*sin(phase),drone.position.z+u*6.1+w)
  }
  }
  a.needsUpdate=true;silk.computeVertexNormals()
@@ -65,9 +77,9 @@ async function launch(){
  let {p,pitch,yaw,fold,roll}=b
  f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.53;f.rotation.x=pitch
  c.rotation.set(pitch*.57-.131,-yaw,-roll*.085,'YXZ')
- c.position.copy(p).add(new V(.219,.126,.348).applyQuaternion(c.quaternion))
+ c.position.copy(p).add(new V(.22,.122,.329).applyQuaternion(c.quaternion))
  c.fov=52+.16*(b.speed-18);c.updateProjectionMatrix()
- drone.position.set(5.55+3*sin(.74*t)-5*t,84.1-8*sin(.37*t)-.96*t,-16-19*t)
+ drone.position.set(5.9+3*sin(.74*t)-5*t,84.1-8*sin(.37*t)-.96*t,-16-19*t)
  drone.rotation.set(.07,.45+.27*sin(t),-.18*cos(t))
  water(t);tow(t)
  r.render(s,c)
