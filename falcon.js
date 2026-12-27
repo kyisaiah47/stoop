@@ -109,29 +109,38 @@ export function falcon(){
  f(.016*i,.023+.009*sin(u*PI)+.001*j,-.041+.019*j,.052-.02*u,-.007,.058,.018,0x495260)
  }
  })
+ plumage(arm,f=>{
+ for(let j=0;j<6;j++)for(let i=0;i<6;i++){
+ const u=i/6
+ f(-.018+.014*i,.049-.017*u-.002*j,-.008+j*.016,.059,-.01,.079,.018,0x4c5362,-.31)
+ }
+ })
  const leg=joint(side,.031,-.05,.054)
  oval(leg,ivory,0,-.017,0,.021,.042,.032)
  oval(leg,gold,0,-.057,0,.009,.035,.009)
+ const digits=joint(leg,0,-.086,0)
  for(let i=-1;i<=1;i++){
- oval(leg,gold,i*.01,-.086,-.015,.006,.007,.024)
- hook(leg,hood,[[i*.01,-.085,-.03],[i*.012,-.093,-.043],[i*.012,-.105,-.038]],.005)
+ oval(digits,gold,i*.01,0,-.015,.006,.007,.024)
+ hook(digits,hood,[[i*.01,0,-.03],[i*.012,-.008,-.043],[i*.012,-.023,-.033]],.006)
  }
- parts.push({arm,hand,leg,s})
+ parts.push({arm,hand,leg,digits,s})
  }
  bird.pose=(t,dive,bank,grab)=>{
- let flex=.045*sin(4*t)+.19*grab
- bird.rotation.set(-.52*dive+.24*grab+.022*sin(3*t),0,bank)
+ let flex=.041*sin(PI*4*t/3)+.22*grab
+ bird.rotation.set(-.52*dive+.24*grab+.022*sin(PI*t),0,bank)
  head.rotation.set(.03*dive,-.06*bank,-bank*.12)
- tail.rotation.x=.18*dive-.28*grab+.04*sin(t*6)
+ tail.rotation.x=.18*dive-.28*grab+.04*sin(t*PI*2)
  tail.scale.x=1-.49*dive+.38*grab
- for(let {arm,hand,leg,s} of parts){
+ for(let {arm,hand,leg,digits,s} of parts){
  arm.rotation.set(0,-1.414*dive,(.09+flex+s*bank*.21)*(1-dive)+.035*dive,"YZX")
- hand.rotation.set(.13*grab,-.57*dive,(.035+.085*sin(4*t-.8)+.24*grab)*(1-dive)-.105*dive,"YZX")
+ hand.rotation.set(.13*grab,-.57*dive-.23*dive*(1-dive),(.035+.085*sin(4*PI*t/3-.8)+.24*grab)*(1-dive)-.105*dive,"YZX")
+ hand.rotation.z+=.12*sin(t*PI*2-.4)*(1-dive)*grab
  arm.scale.x=1-.26*dive
  arm.scale.z=1-.52*dive
  hand.scale.x=1-.17*dive
  leg.position.y=-.009-.04*grab
  leg.rotation.x=-1.65+2.14*grab
+ digits.rotation.x=-.88+.96*Math.exp(-(((grab-.86)/.1)**2))
  leg.scale.setScalar(.61+.39*grab)
  }
  }
