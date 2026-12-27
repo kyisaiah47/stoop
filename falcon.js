@@ -62,16 +62,16 @@ export function falcon(){
  for(let i=0;i<=100;i++)for(let j=0;j<=96;j++){
  let a=(j/48-1)*PI,v=skin(i/100,a),k=P.length/3
  P.push(...v.toArray())
- const bib=Math.abs(a)>1.53+.43*Math.exp(-(((i-21)/4)**2))+.07*sin(i*.82)+.32*Math.max(0,1-i/22)
- const bar=sin(i*.94+2*sin(a*6)+.2*cos(j*5))>.49&&i>32
- C.push(...new T.Color(bib?bar?0x493c31:ivory:i<32?hood:slate).multiplyScalar(.85+.13*sin(k*243)).toArray())
+ const bib=Math.abs(a)>1.36+.87*Math.exp(-(((i-20)/4)**2))+.07*sin(i*.82)+.32*Math.max(0,1-i/22)
+ const bar=sin(i*.94+2*sin(a*6)+.2*cos(j*5))>.71&&i>34
+ C.push(...new T.Color(bib?bar?0x695747:ivory:i<32?hood:slate).multiplyScalar(.85+.13*sin(k*243)).toArray())
  if(i*j)I.push(k-98,k-97,k,k-98,k,k-1)
  }
  let skinGeo=new T.BufferGeometry()
  skinGeo.setAttribute('position',new T.Float32BufferAttribute(P,3));skinGeo.setAttribute('color',new T.Float32BufferAttribute(C,3));skinGeo.setIndex(I);skinGeo.computeVertexNormals()
  bird.add(new T.Mesh(skinGeo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide})))
- oval(head,gold,0,-.005,-.057,.022,.016,.022)
- hook(head,0x34323a,[[0,-.004,-.062],[0,-.008,-.081],[0,-.028,-.083],[0,-.035,-.077]],.014)
+ oval(head,gold,0,-.005,-.057,.017,.013,.019)
+ hook(head,0x34323a,[[0,-.004,-.062],[0,-.008,-.081],[0,-.028,-.083],[0,-.035,-.077]],.011)
  plumage(bird,f=>{
  for(let i=0;i<22;i++)for(let j=-7;j<=7;j++){
  let a=j*.19+.06*sin(i*7+j),u=.07+i*.038
@@ -83,9 +83,9 @@ export function falcon(){
  plumage(tail,f=>{for(let i=-5;i<=5;i++)f(.005*i,-.001*Math.abs(i),0,i*.011,-.015,.194-.002*Math.abs(i),.019,0x343842)})
  for(let s of [-1,1]){
  const side=joint(bird);side.scale.x=s
- oval(head,gold,.043*s,.005,-.032,.006,.010,.010)
- oval(head,0x100d0a,.045*s,.005,-.033,.006,.008,.008)
- oval(head,0xffffff,.050*s,.008,-.035,.0009,.0009,.0009)
+ oval(head,gold,.047*s,.005,-.030,.007,.010,.010)
+ oval(head,0x100d0a,.049*s,.005,-.031,.006,.008,.008)
+ oval(head,0xffffff,.054*s,.008,-.035,.0009,.0009,.0009)
  const arm=joint(side,.042,.018,-.067),hand=joint(arm,.205,.004,-.02)
  plumage(arm,f=>{
  for(let row=0;row<4;row++)for(let i=0;i<15;i++){
@@ -101,6 +101,12 @@ export function falcon(){
  for(let row=0;row<3;row++)for(let i=0;i<16;i++){
  let u=i/15
  f(.137*u,.018+.008*row+.003*u,-.012-.005*row+.013*u,.052+.056*u,-.019,.13-.069*u-.023*row,.021,slate)
+ }
+ })
+ plumage(arm,f=>{
+ for(let i=0;i<11;i++)for(let j=0;j<5;j++){
+ let u=i/10
+ f(.016*i,.023+.009*sin(u*PI)+.001*j,-.041+.019*j,.052-.02*u,-.007,.058,.018,0x495260)
  }
  })
  const leg=joint(side,.031,-.05,.054)
@@ -119,10 +125,10 @@ export function falcon(){
  tail.rotation.x=.18*dive-.28*grab+.04*sin(t*6)
  tail.scale.x=1-.49*dive+.38*grab
  for(let {arm,hand,leg,s} of parts){
- arm.rotation.set(-.14*dive,-1.18*dive,.09+flex-.09*dive+s*bank*.21)
- hand.rotation.set(.13*grab,-.235*dive,.035+.085*sin(4*t-.8)+.24*grab)
- arm.scale.x=1-.33*dive
- arm.scale.z=1-.65*dive
+ arm.rotation.set(0,-1.414*dive,(.09+flex+s*bank*.21)*(1-dive)+.035*dive,"YZX")
+ hand.rotation.set(.13*grab,-.57*dive,(.035+.085*sin(4*t-.8)+.24*grab)*(1-dive)-.105*dive,"YZX")
+ arm.scale.x=1-.26*dive
+ arm.scale.z=1-.52*dive
  hand.scale.x=1-.17*dive
  leg.position.y=-.009-.04*grab
  leg.rotation.x=-1.65+2.14*grab
