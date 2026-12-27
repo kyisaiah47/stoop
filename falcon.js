@@ -52,7 +52,7 @@ function plumage(parent,emit){
 export function falcon(){
  let bird=new T.Group(),head=joint(bird,0,.024,-.148),parts=[]
  // Continuous contour from brow to rump, with a pale barred breast
- const rings=[[-.211,.002,.023],[-.205,.025,.024],[-.188,.046,.024],[-.155,.055,.022],[-.125,.056,.014],[-.085,.07,.002],[-.034,.073,-.002],[.025,.067,-.005],[.083,.055,-.008],[.15,.03,-.009],[.19,.003,-.01]]
+ const rings=[[-.211,.002,.023],[-.205,.025,.024],[-.188,.046,.024],[-.155,.055,.022],[-.125,.049,.018],[-.085,.065,.004],[-.034,.073,-.002],[.025,.067,-.005],[.083,.055,-.008],[.15,.03,-.009],[.19,.003,-.01]]
  const contour=new T.CatmullRomCurve3(rings.map(v=>new T.Vector3(...v)))
  const skin=(u,a)=>{
  let {x:z,y:r,z:h}=contour.getPoint(u)
@@ -125,10 +125,28 @@ export function falcon(){
  }
  parts.push({arm,hand,leg,digits,s})
  }
+ const neck={value:new T.Matrix4()},bend=[]
+ function warp(mesh,code,uniform){
+ const m=mesh.material,prev=m.onBeforeCompile
+ m.customProgramCacheKey=()=>code
+ m.onBeforeCompile=function(shader,r){
+ prev.call(this,shader,r)
+ shader.uniforms.bend=uniform
+ shader.vertexShader='uniform '+(uniform===neck?'mat4':'vec2')+' bend;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+code)
+ }
+ }
+ for(const m of bird.children.filter(m=>m.isMesh))
+ warp(m,'transformed=mix(position,(bend*vec4(position,1.)).xyz,1.-smoothstep(-.135,-.068,position.z));',neck)
+ for(const {hand,s} of parts){
+ const u={value:new T.Vector2()};bend.push([u,s])
+ warp(hand.children[0],'float f=max(position.x,0.)/.3; transformed.y+=f*f*(bend.x+position.z*bend.y); transformed.z+=.04*f*f*bend.y;',u)
+ }
  bird.pose=(t,dive,bank,grab)=>{
  let flex=.041*sin(PI*4*t/3)+.22*grab
  bird.rotation.set(-.52*dive+.24*grab+.022*sin(PI*t),0,bank)
- head.rotation.set(.03*dive,-.06*bank,-bank*.12)
+ head.rotation.set(.22*dive-.18*grab,-.4*bank-.05*sin(PI*t),-bank*.67)
+ head.updateMatrix();neck.value.copy(head.matrix).multiply(new T.Matrix4().makeTranslation(0,-.024,.148))
+ for(const [u,s] of bend)u.value.set((.044*sin(4*PI*t/3-1.6)-.085*grab+s*.055*bank)*(1-dive),.24*sin(t*PI*2)*(.9-.8*dive))
  tail.rotation.x=.18*dive-.28*grab+.04*sin(t*PI*2)
  tail.scale.x=1-.49*dive+.38*grab
  for(let {arm,hand,leg,digits,s} of parts){
