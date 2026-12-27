@@ -45,7 +45,7 @@ function tow(t){
 export async function start(){
  const f=await mantle();s.add(f)
  let b=pilot(),mx=0,my=0,held=false,last=0,active=location.search.includes('play'),frames=[]
- b.p.set(0,80,0);b.speed=18;b.pitch=-.22;b.fold=.94
+ b.p.set(0,89,0);b.speed=18;b.pitch=-.22;b.fold=.94
  onpointerdown=()=>{held=true;active=true}
  onpointerup=onblur=()=>held=false
  onpointermove=e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}
@@ -60,11 +60,11 @@ export async function start(){
  fly(b,min(left,1/120),auto?-.025+.018*sin(t):mx,auto?-.21+.09*cos(t):my,auto?(t<.79||t>7&&t<8.1):held)
  }
  let {p,pitch,yaw,fold,roll}=b
- f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw+.38;f.rotation.x=pitch
+ f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.32;f.rotation.x=pitch
  c.rotation.set(pitch*.57-.131,-yaw,-roll*.085,'YXZ')
- c.position.copy(p).add(new V(.174,.105,.365).applyQuaternion(c.quaternion))
+ c.position.copy(p).add(new V(.205,.155,.40).applyQuaternion(c.quaternion))
  c.fov=52+.16*(b.speed-18);c.updateProjectionMatrix()
- drone.position.set(5.55+3*sin(.74*t)-5*t,75.1-8*sin(.37*t)-.96*t,-16-19*t)
+ drone.position.set(5.55+3*sin(.74*t)-5*t,84.1-8*sin(.37*t)-.96*t,-16-19*t)
  drone.rotation.set(.07,.27*sin(t),-.18*cos(t))
  water(t);tow(t)
  r.render(s,c)

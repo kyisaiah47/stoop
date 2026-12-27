@@ -14,7 +14,7 @@ uniform sampler2D uNf;
 uniform float clock;
 varying vec3 world;
 float noise2(vec2 p){return texture2D(uNf,p/32.).r;}
-vec3 haze(vec3 col,float d){return mix(col,vec3(.66,.77,.91),1.-exp(-d*.0019));}
+vec3 haze(vec3 col,float d){return mix(col,vec3(.66,.77,.91),1.-exp(-d*.00105));}
 `
 function material(shader){
  return new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:`
@@ -25,20 +25,20 @@ function material(shader){
  #include <colorspace_fragment>
  }`})
 }
-const shore=z=>54+.37*z+11*sin(z*.063)+5*sin(z*.133)
+const shore=z=>83+.31*z+11*sin(z*.063)+5*sin(z*.133)
 const height=z=>96+6*sin(z*.04)+2*sin(z*.17)
 export function coast(s){
  U.clock={value:0}
  const sky=new T.Mesh(new T.SphereGeometry(2000,48,24),material(`
  float a=length(ray-normalize(vec3(-.74,.085,-1.)));
- vec3 col=mix(vec3(.85,.87,.97),vec3(.16,.44,.8),smoothstep(-.04,.39,ray.y));
- col+=vec3(1.,.63,.31)*(.09/(.06+a*a)+1.5*exp(-a*26.));
+ vec3 col=mix(vec3(.72,.78,.87),vec3(.16,.44,.8),smoothstep(-.09,.27,ray.y));
+ col+=vec3(1.,.63,.31)*(.023/(.06+a*a)+1.5*exp(-a*26.));
  `))
  s.add(sky)
  const sea=new T.Mesh(new T.PlaneGeometry(3500,3500),material(`
  vec2 p=world.xz;
  float dt=clock*.64;
- float dist=54.+p.y*.37+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
+ float dist=83.+p.y*.31+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
  float sand=noise2(.08*p);
  float reef=noise2(.21*p+3.*sand);
  float shallow=1.-smoothstep(3.,96.,dist+37.*(sand-.5));
