@@ -141,8 +141,8 @@ export function falcon(){
  const u={value:new T.Vector2()};bend.push([u,s])
  warp(hand.children[0],'float f=max(position.x,0.)/.3; transformed.y+=f*f*(bend.x+position.z*bend.y); transformed.z+=.04*f*f*bend.y;',u)
  }
- bird.pose=(t,dive,bank,grab)=>{
- let flex=.041*sin(PI*4*t/3)+.22*grab
+ bird.pose=(t,dive,bank,grab,stroke=0)=>{
+ let flex=stroke*.45*sin(t*16)+.041*sin(PI*4*t/3)+.22*grab
  bird.rotation.set(-.52*dive+.24*grab+.022*sin(PI*t),0,bank)
  head.rotation.set(.22*dive-.18*grab,-.4*bank-.05*sin(PI*t),-bank*.67)
  head.updateMatrix();neck.value.copy(head.matrix).multiply(new T.Matrix4().makeTranslation(0,-.024,.148))
@@ -152,7 +152,7 @@ export function falcon(){
  for(let {arm,hand,leg,digits,s} of parts){
  arm.rotation.set(0,-1.414*dive,(.09+flex+s*bank*.21)*(1-dive)+.035*dive,"YZX")
  hand.rotation.set(.13*grab,-.57*dive-.23*dive*(1-dive),(.035+.13*sin(4*PI*t/3-.8)+.24*grab)*(1-dive)-.155*dive,"YZX")
- hand.rotation.z+=.12*sin(t*PI*2-.4)*(1-dive)*grab
+ hand.rotation.z+=stroke*.39*sin(t*16-1.1)+.12*sin(t*PI*2-.4)*(1-dive)*grab
  arm.scale.x=1-.26*dive
  arm.scale.z=1-.52*dive
  hand.scale.x=1-.17*dive

@@ -10,7 +10,7 @@ rocks.push([64,0,17,50],[4,0,17,50],[-138,-71,31,37],[-44,-136,26,70],[-103,-136
 export const updrafts=[[33,42],[-93,-65],[94,-109],[0,160]]
 export const arches=[[34,0,38],[-74,-136,46]]
 export function pilot(){
- return {p:new V(32,63,137),yaw:0,roll:0,pitch:0,speed:21,t:0,fold:0,hits:0,wind:0}
+ return {p:new V(32,63,137),yaw:0,roll:0,pitch:0,speed:21,t:0,stroke:0,fold:0,hits:0,wind:0}
 }
 export function fly(b,dt,x,y,down){
  b.t+=dt
@@ -21,17 +21,25 @@ export function fly(b,dt,x,y,down){
  if(cos(home)>.65)turn=x*.35+sin(home)
  if(radius<185)turn=x
  const ease=(k,t,n)=>b[k]+=(t-b[k])*(1-exp(-n*dt))
- ease('roll',turn,5)
+ for(let [a,z,r,h] of rocks){
+ const dx=a-p.x,dz=z-p.z,d=hypot(dx,dz)
+ if(d>r+21||p.y>h+1)continue
+ let side=atan2(dx,-dz)-b.yaw
+ if(cos(side)>.33)turn-=Math.sign(sin(side)||1)*1.65*(1-T.MathUtils.smoothstep(d,r,r+21))
+ }
+ ease('roll',min(1.25,max(-1.25,turn)),5)
  b.yaw+=b.roll*dt*min(2.1,38/speed)
  let lift=0
  for(let [a,z] of updrafts)lift=max(lift,1-T.MathUtils.smoothstep(hypot(p.x-a,p.z-z),6,28))
  b.lift=lift
  ease('fold',down?1:0,down?4:7)
  let angle=down?-.93-y*.31:-.095-y*.74+min(.61,(speed-20)*.045)
- if(speed<18)angle=min(angle,.05)
+ ease('stroke',!down&&y<-.26&&speed<20?1:0,4)
+ if(speed<18)angle=min(angle,.05+.27*b.stroke)
+ 
  ease('pitch',max(-1.23,min(.92,angle+lift*.49-(max(0,p.y-100)*.05))),3.7)
  const dy=sin(b.pitch)*speed
- b.speed=T.MathUtils.clamp(speed+dt*((20-speed)*.27-12*sin(b.pitch)+lift*6),14,56)
+ b.speed=T.MathUtils.clamp(speed+dt*((20-speed)*.27-12*sin(b.pitch)+lift*6+3.6*b.stroke),14,56)
  p.y+=dt*(dy+lift*11)
  if(p.y<1.1){p.y=1.1;b.pitch=down?0:.09}
  const step=dt*speed*cos(b.pitch)

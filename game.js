@@ -25,7 +25,7 @@ function draw(ms){
  if(active)for(let left=min(.08,dt);left>0;left-=1/120)fly(b,min(left,1/120),mx,my,down)
  const {p,yaw,pitch,roll,fold,t,speed}=b
  rig.position.copy(p);rig.rotation.set(pitch+.52*fold,-yaw,0,'YXZ')
- f.pose(t,fold,-roll*.89,0)
+ f.pose(t,fold,-roll*.89,0,b.stroke)
  c.rotation.set(pitch*.71-.16,-yaw,-roll*.13,'YXZ')
  c.position.copy(p).add(new V(0,.22,1.37).applyQuaternion(c.quaternion))
  c.fov=59+speed*.24;c.updateProjectionMatrix()
