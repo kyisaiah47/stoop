@@ -61,7 +61,7 @@ async function launch(){
  const {water,ready}=await setup();const f=await mantle();await ready;s.add(f)
  let lag=0,back=0,b=pilot(),mx=0,my=0,held=false,last=0,active=location.search.includes('play'),frames=[]
  b.p.set(0,89,0);b.speed=18;b.pitch=-.22;b.fold=.94
- onpointerdown=()=>{held=true;active=true}
+ onpointerdown=()=>{held=true;if(!active&&!review){last=0;requestAnimationFrame(draw)}active=true}
  onpointerup=onblur=()=>held=false
  onpointermove=e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}
  const review=location.search.includes('reel')
@@ -86,11 +86,9 @@ async function launch(){
  drone.rotation.set(.07,.45+.27*sin(t),-.18*cos(t))
  water(t);tow(t)
  r.render(s,c)
- const shot=new URLSearchParams(location.search).get("shot");if(shot&&!active)r.domElement.toBlob(blob=>fetch("/"+shot,{method:"POST",body:blob}))
+ const shot=new URLSearchParams(location.search).get("shot");if(location.origin==='http://127.0.0.1:8753'&&/^\d{2}$/.test(shot)&&!active)r.domElement.toBlob(blob=>fetch("/"+shot,{method:"POST",body:blob}))
  r.shadowMap.autoUpdate=false
  if(active||review)requestAnimationFrame(draw)
  }
- window.redraw=draw;draw(performance.now())
- window.kick=()=>{last=0;active=false;requestAnimationFrame(draw)}
- if(!review&&!active)onpointerdown=()=>{held=true;active=true;requestAnimationFrame(draw)}
+ draw(performance.now())
 }

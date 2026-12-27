@@ -3,6 +3,13 @@ const {sin,cos,pow,abs}=Math
 export const shore=z=>118+.46*z+25*cos(.035*z+3.75)+24*sin(.012*z)+11*sin(z*.063)+5*sin(z*.133)
 const expFall=(y,z)=>Math.exp(-((y-54)**2/700+(z+102)**2/690))
 export const height=z=>94+6*sin(z*.04)+2*sin(z*.17)
+// Continuous random fields shear the sediment beds and cut vertical faults.
+function field(x,y){
+ const a=Math.floor(x),b=Math.floor(y)
+ const ease=t=>t*t*(3-2*t), u=ease(x-a),v=ease(y-b)
+ const hash=(i,j)=>{let n=sin(127.1*i+311.7*j)*43758.5453;return 2*(n-Math.floor(n))-1}
+ return (1-v)*((1-u)*hash(a,b)+u*hash(a+1,b))+v*((1-u)*hash(a,b+1)+u*hash(a+1,b+1))
+}
 export function ledge(){
  let seed=44;const rand=()=> (seed=seed*16807%2147483647)/2147483647
  const geo=new T.BufferGeometry(),verts=[],faces=[],cols=[]
@@ -11,12 +18,14 @@ export function ledge(){
  let z=85-i*1.5
  for(let j=0;j<=136;j++){
  let v=j/132,y=v*height(z)-2+sin(z*.17+v*2)*.47
- let crack=pow(abs(sin(y*.29+sin(.04*z)+.16*sin(z*.38))),12)
- let x=shore(z)+22*expFall(y,z)+6.*sin(y*.054+z*.056)+2.8*Math.tanh(2.7*sin(z*.27+.46*sin(.12*y)))+.6*crack+.63*Math.tanh(4*sin(.41*y+.06*z))+.35*rand()
  let gap=expFall(y,z)
- x-=gap*(13*Math.tanh((y-64)*.7)+5*Math.tanh((y-74)*1.5))
- x+=.82*Math.tanh(3*sin(y*1.24+.081*z+sin(z*.33)))+1.89*Math.tanh(2*sin(z*.81+y*.051))
- 
+ const h=y+2.1*field(z/37,y/23)+.48*field(z/8,y/14)
+ const fault=z+.06*y+1.3*field(z/21,y/20)
+ const crack=pow(abs(field(fault/18,h/2.3)),3)
+ let x=shore(z)+17*gap+6*field(fault/13,h/25)+3.9*Math.tanh(3*field(fault/6,h/23))
+ x+=1.7*field(fault/21,h/3)+.74*field(fault/5,h/1.6)+.9*crack+.34*rand()
+ x-=gap*(10*Math.tanh((h-64)*.7)+3*Math.tanh((h-74)*1.5))
+ x+=.79*Math.tanh(5*field(fault/15,h/2.6))+1.56*Math.tanh(3*field(fault/3,h/11))
  if(j>132){x+=(j-132)*31;y=height(z)-1}
  let k=verts.length/3
  verts.push(x,y,z)
