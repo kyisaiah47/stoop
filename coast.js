@@ -1,3 +1,4 @@
+import bounce from './art/bounce.jpg'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import stoneBytes from './art/stone.glb'
 import chalk from './art/chalk.jpg'
@@ -33,9 +34,7 @@ function material(shader){
  #include <colorspace_fragment>
  }`})
 }
-const shore=z=>118+.46*z+25*cos(.035*z+3.75)+24*sin(.012*z)+11*sin(z*.063)+5*sin(z*.133)
-const expFall=(y,z)=>Math.exp(-((y-37)**2/820+(z+122)**2/460))
-const height=z=>94+6*sin(z*.04)+2*sin(z*.17)
+import {shore,height,ledge} from './ledge.js'
 export async function coast(s){
  const kit=(await new GLTFLoader().parseAsync(stoneBytes.buffer,'')).scene
  U.clock={value:0}
@@ -74,24 +73,7 @@ export async function coast(s){
  col=haze(col,d);
  `))
  sea.rotation.x=-Math.PI/2;s.add(sea)
- let seed=44;const rand=()=> (seed=seed*16807%2147483647)/2147483647
- const geo=new T.BufferGeometry(),verts=[],faces=[],cols=[]
- const col=new T.Color()
- for(let i=0;i<=640;i++){
- let z=85-i*1.5
- for(let j=0;j<=136;j++){
- let v=j/132,y=v*height(z)-2+sin(z*.17+v*2)*.47
- let crack=pow(abs(sin(y*.29+sin(.04*z)+.16*sin(z*.38))),12)
- let x=shore(z)+7.2*expFall(y,z)+6.*sin(y*.054+z*.056)+2.8*Math.tanh(2.7*sin(z*.27+.46*sin(.12*y)))+.6*crack+.63*Math.tanh(4*sin(.41*y+.06*z))+.35*rand()
- if(j>132){x+=(j-132)*31;y=height(z)-1}
- let k=verts.length/3
- verts.push(x,y,z)
- col.set(j>132?0x898148:0xfff9f2).multiplyScalar((.84+.24*rand()-.19*crack)*(.7+.3*v))
- cols.push(...col.toArray())
- if(i*j)faces.push(k-138,k-137,k,k-138,k,k-1)
- }
- }
- geo.setIndex(faces);geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.computeVertexNormals()
+ const {geo,verts,rand}=ledge()
  const tex=src=>{
  const m=new T.TextureLoader().load(src)
  m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=4
@@ -102,10 +84,17 @@ export async function coast(s){
  for(let i=0;i<verts.length;i+=3)uv.push((verts[i+2]+.28*verts[i])/37,verts[i+1]/37)
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  const stone=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:1,map,normalMap:tex(cut),normalScale:new T.Vector2(.49,.49)})
+ const indirect=tex(bounce);indirect.colorSpace=T.SRGBColorSpace
+ indirect.wrapS=indirect.wrapT=T.ClampToEdgeWrapping
+ const atlas=[]
+ for(let k=0;k<verts.length/3;k++)atlas.push(Math.floor(k/137)/192,(k%137)/136)
+ geo.setAttribute('atlas',new T.Float32BufferAttribute(atlas,2))
  stone.onBeforeCompile=sh=>{
- sh.uniforms.uNf=U.uNf
- sh.vertexShader='varying vec3 cliff;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncliff=position;')
- sh.fragmentShader='varying vec3 cliff;uniform sampler2D uNf;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ sh.uniforms.bounce={value:indirect};sh.uniforms.uNf=U.uNf
+ sh.vertexShader='attribute vec2 atlas;varying vec2 lightUV;varying vec3 cliff;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncliff=position;lightUV=atlas;')
+ sh.fragmentShader='uniform sampler2D bounce;varying vec2 lightUV;varying vec3 cliff;uniform sampler2D uNf;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ vec3 lighting=texture2D(bounce,lightUV).rgb*2.5;
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.33,.38,.45)+1.16*lighting,1.-smoothstep(.82,1.,lightUV.x));
  vec2 p=cliff.zy+.36*cliff.x;
  float grain=texture2D(uNf,p*.14).r;
  float bed=texture2D(uNf,p*vec2(.008,.061)+.027*grain).r;
@@ -130,9 +119,9 @@ export async function coast(s){
  z=47-228*rand()
  m.position.set(shore(z)+rand()*13,height(z)-1.4,z);m.scale.set(r*3.2,r*2.17,r*2.85)
  })
- const ledge=-123
+ const lookout=-123
  const man=new T.Group();s.add(man)
- man.position.set(shore(ledge)+3,height(ledge)-.7,ledge)
+ man.position.set(shore(lookout)+3,height(lookout)-.7,lookout)
  function limb(x,y,z,x2,y2,z2,r,col){
  let a=new T.Vector3(x,y,z),b=new T.Vector3(x2,y2,z2)
  let m=new T.Mesh(new T.CapsuleGeometry(r,a.distanceTo(b),5,10),new T.MeshStandardMaterial({color:col}))

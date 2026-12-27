@@ -48,10 +48,10 @@ ribbon.frustumCulled=false;s.add(ribbon)
 function tow(t){
  let a=silk.attributes.position
  for(let i=0;i<=100;i++){
- let u=i/100,phase=14*u-4*t
+ let u=i/100,phase=10*u-4*t
  for(let k=0;k<2;k++){
- let w=(k-.5)*.34*(.42+sin(u*2.8))*(1-u**8)
- a.setXYZ(i*2+k,drone.position.x-u*6.55+.46*sin(phase)*sin(u*3.14)+w*cos(phase),drone.position.y-.22-u*1.94+.18*sin(phase+.74)*u+w*sin(phase),drone.position.z+u*6.1+w)
+ let w=(k-.5)*.39*(.42+sin(u*2.8))*(1-u**8)
+ a.setXYZ(i*2+k,drone.position.x-u*7.35+.46*sin(phase)*sin(u*3.14)+w*(.8+.39*cos(phase)),drone.position.y-.22-u*1.94+.18*sin(phase+.74)*u+w*(.56*sin(phase)-.62),drone.position.z+u*6.1+w)
  }
  }
  a.needsUpdate=true;silk.computeVertexNormals()
@@ -79,7 +79,7 @@ async function launch(){
  back+=(max(0,.94-fold)-back)*(1-Math.exp(-dt*3.4))
  f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.53*(1-back);f.rotation.x=pitch
  c.rotation.set(pitch*.49-.15,-lag,-roll*.085,'YXZ')
- c.position.copy(p).add(new V(.22-.187*back,.122+.31*back,.329+1.04*back).applyQuaternion(c.quaternion))
+ c.position.copy(p).add(new V(.22-.187*back,.102+.303*back,.329+1.04*back).applyQuaternion(c.quaternion))
  c.fov=52+.16*(b.speed-18);c.updateProjectionMatrix()
  let lead=16+5*sin(1.4*t)
  drone.position.set(5.9+lead*sin(yaw)-3.1*sin(t*1.64)-2*back,-4.9+pitch*6+1.32+2.6*back+1.35*sin(t),-lead*cos(yaw)).add(p)
