@@ -34,15 +34,11 @@ def body(u,v):
 grid(90,64,body)
 def plume(a,b,w,n,width,c,bone,N=7):
  a=V(a);b=V(b);n=V(n);w=V(w);base=color(c)*U(.77,1.23)
- width*=U(.84,1.13)
- sweep=U(-.25,.25)*width
- b+=w*U(-.29,.29)*width+n*U(-.13,.13)*width+(b-a)*U(-.11,.12)
- arc=U(.04,.22)
  def vane(t,v):
-  u=2*v-1;r=width*(.003+sin(pi*t))**.47
-  p=a.lerp(b,t)+w*(r*u+sweep*sin(t*pi))+n*(r*(.31-.28*u*u+arc*u)+.001*t)
+  u=2*v-1;r=width*(.003+sin(pi*t))**.36
+  p=a.lerp(b,t)+w*(r*u)+n*(r*(.27-.21*u*u)+.002*t)
   shade=.32+.85*t-.12*u
-  cc=(base*shade).lerp(color('d2c0ab'),(.066 if abs(u)>.96 or t>.98 else .0))
+  cc=(base*shade).lerp(color('d2c0ab'),(.14 if abs(u)>.96 or t>.98 else .0))
   return p,cc,bone(p),(v,t)
  grid(N,6,vane)
 for i in range(27):
@@ -88,13 +84,6 @@ for s,j in [(1,'R'),(-1,'L')]:
   for k in range(6):
    x=.018+i*.012
    plume((s*x,.065-i*.003,-.12+.019*k),(s*(x+.061),.056-.003*i,-.023+.019*k),(s,0,0),(0,1,0),.018,'464e5e',wt)
- # Short shoulder coverts over the wrist, staggered and swept along the mantle.
- for i in range(7):
-  for k in range(5):
-   x=.022+i*.009
-   z=-.134+k*.017+U(-.004,.004)
-   y=.073-i*.0027+.003*sin(k*.85)
-   plume((s*x,y,z),(s*(x+.021),y-.003,z+.051),(s*.91,0,-.41),(0,1,0),.012,'414958',wt,6)
 arm=bpy.data.armatures.new('Flight');rig=bpy.data.objects.new('Peregrine',arm)
 bpy.context.collection.objects.link(rig);bpy.context.view_layer.objects.active=rig
 bpy.ops.object.mode_set(mode='EDIT')

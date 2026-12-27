@@ -12,8 +12,8 @@ export async function mantle(){
  if(v>0.){
  float barbs=sin(170.*v+22.*u+4.*sin(17.*v))+sin(243.*v+15.*u);
  float fringe=smoothstep(.71,1.,u)+smoothstep(.78,1.,v);
- diffuseColor.rgb*=1.04+.13*barbs+.19*exp(-u*60.)+.28*fringe;
- diffuseColor.rgb+=vec3(.061,.054,.05)*fringe*(.79+.21*barbs);
+ diffuseColor.rgb*=1.04+.13*barbs+.44*exp(-u*60.)+.28*fringe;
+ diffuseColor.rgb+=vec3(.105,.09,.08)*fringe*(.79+.21*barbs);
  }
  `)
  }
