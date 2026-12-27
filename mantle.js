@@ -9,7 +9,12 @@ export async function mantle(){
  sh.vertexShader='varying vec2 vane;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvane=uv;')
  sh.fragmentShader='varying vec2 vane;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float u=abs(2.*vane.x-1.),v=vane.y;
- if(v>0.)diffuseColor.rgb*=1.03+.19*sin(440.*v+39.*u)+.22*exp(-u*93.)+.47*pow(u,9.);
+ if(v>0.){
+ float barbs=sin(170.*v+22.*u+4.*sin(17.*v))+sin(243.*v+15.*u);
+ float fringe=smoothstep(.71,1.,u)+smoothstep(.78,1.,v);
+ diffuseColor.rgb*=1.04+.13*barbs+.44*exp(-u*60.)+.28*fringe;
+ diffuseColor.rgb+=vec3(.105,.09,.08)*fringe*(.79+.21*barbs);
+ }
  `)
  }
  f.frustumCulled=false
