@@ -38,7 +38,7 @@ def plume(a,b,w,n,width,c,bone,N=7):
   u=2*v-1;r=width*(.003+sin(pi*t))**.36
   p=a.lerp(b,t)+w*(r*u)+n*(r*(.27-.21*u*u)+.002*t)
   shade=.32+.85*t-.12*u
-  cc=(base*shade).lerp(color('d2c0ab'),(.22 if abs(u)>.96 or t>.98 else .0))
+  cc=(base*shade).lerp(color('d2c0ab'),(.14 if abs(u)>.96 or t>.98 else .0))
   return p,cc,bone(p),(v,t)
  grid(N,6,vane)
 for i in range(27):
@@ -50,13 +50,13 @@ for i in range(27):
   plume(p,q+n*U(.001,.004),(cos(a),-sin(a),0),n,.006+.005*sin(u*pi),'272b35' if u<.34 else '454b59',lambda p:mix('neck','body',(p.z+.16)*14),5)
 bones={'body':((0,0,0),None),'neck':((0,.018,-.13),'body'),'tail':((0,0,.11),'body')}
 for j in range(-6,7):plume((.004*j,-.009,.1),(.012*j,-.026,.302-.0015*abs(j)),(1,0,0),(0,1,0),.017,'353b48',lambda p:{'tail':1})
-ell((0,.021,-.22),(.017,.013,.016),'e5a52f','neck')
+ell((0,.021,-.22),(.014,.011,.014),'e5a52f','neck')
 def beak(u,v):
- r=.014*(1-u*u);a=v*2*pi
- return (r*cos(a),.023-.032*u*u+r*sin(a),-.224-.029*sin(u*2.2)),color('272832'),{'neck':1},(0,0)
+ r=.010*(1-u*u);a=v*2*pi
+ return (r*cos(a),.02-.024*u*u+r*sin(a),-.224-.019*sin(u*2.2)),color('272832'),{'neck':1},(0,0)
 grid(14,16,beak)
 for s,j in [(1,'R'),(-1,'L')]:
- for x,y,z,r,c in [(.045,.032,-.195,.0096,'efab27'),(.046,.032,-.195,.0083,'090910'),(.051,.035,-.199,.0014,'fffcef')]:
+ for x,y,z,r,c in [(.05,.044,-.189,.008,'efab27'),(.052,.044,-.189,.0069,'090910'),(.056,.047,-.19,.0014,'fffcef')]:
   ell((x*s,y,z),(r*.71,r,r),c,'neck')
  bones[j+'arm']=((s*.045,.018,-.09),'body')
  bones[j+'wrist']=((s*.232,.024,-.097),j+'arm')

@@ -33,7 +33,7 @@ function material(shader){
  #include <colorspace_fragment>
  }`})
 }
-const shore=z=>118+.42*z+25*cos(.035*z+3.75)+24*sin(.012*z)+11*sin(z*.063)+5*sin(z*.133)
+const shore=z=>118+.46*z+25*cos(.035*z+3.75)+24*sin(.012*z)+11*sin(z*.063)+5*sin(z*.133)
 const expFall=(y,z)=>Math.exp(-((y-37)**2/820+(z+122)**2/460))
 const height=z=>94+6*sin(z*.04)+2*sin(z*.17)
 export async function coast(s){
@@ -48,7 +48,7 @@ export async function coast(s){
  const sea=new T.Mesh(new T.PlaneGeometry(3500,3500),material(`
  vec2 p=world.xz;
  float dt=clock*.64;
- float dist=118.+p.y*.42+25.*cos(.035*p.y+3.75)+24.*sin(.012*p.y)+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
+ float dist=118.+p.y*.46+25.*cos(.035*p.y+3.75)+24.*sin(.012*p.y)+11.*sin(p.y*.063)+5.*sin(p.y*.133)-p.x;
  float sand=noise2(.08*p);
  float reef=noise2(.21*p+3.*sand);
  float shallow=1.-smoothstep(3.,96.,dist+56.*(sand-.5));
@@ -130,9 +130,9 @@ export async function coast(s){
  z=47-228*rand()
  m.position.set(shore(z)+rand()*13,height(z)-1.4,z);m.scale.set(r*3.2,r*2.17,r*2.85)
  })
- const ledge=-139
+ const ledge=-98
  const man=new T.Group();s.add(man)
- man.position.set(shore(ledge)+5,height(ledge)-1,ledge)
+ man.position.set(shore(ledge)+3,height(ledge)+.3,ledge)
  function limb(x,y,z,x2,y2,z2,r,col){
  let a=new T.Vector3(x,y,z),b=new T.Vector3(x2,y2,z2)
  let m=new T.Mesh(new T.CapsuleGeometry(r,a.distanceTo(b),5,10),new T.MeshStandardMaterial({color:col}))

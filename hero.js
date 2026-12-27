@@ -59,7 +59,7 @@ function tow(t){
 export async function start(){return launch()}
 async function launch(){
  const {water,ready}=await setup();const f=await mantle();await ready;s.add(f)
- let b=pilot(),mx=0,my=0,held=false,last=0,active=location.search.includes('play'),frames=[]
+ let lag=0,back=0,b=pilot(),mx=0,my=0,held=false,last=0,active=location.search.includes('play'),frames=[]
  b.p.set(0,89,0);b.speed=18;b.pitch=-.22;b.fold=.94
  onpointerdown=()=>{held=true;active=true}
  onpointerup=onblur=()=>held=false
@@ -68,18 +68,21 @@ async function launch(){
  window.stats=()=>({frames:frames.length,fps:frames.length/frames.reduce((a,b)=>a+b,0),p95:frames.slice().sort((a,b)=>a-b)[Math.floor(.95*frames.length)],tri:r.info.render.triangles,width:r.domElement.width,height:r.domElement.height})
  function draw(ms){
  let dt=last?(ms-last)*.001:0;last=ms
- if(dt)frames.push(dt)
+ if(dt&&dt<1)frames.push(dt)
  let t=b.t
  if(review||active)for(let left=min(.08,dt);left>0;left-=1/120){
  let auto=review&& !active
- fly(b,min(left,1/120),auto?-.025+.018*sin(t):mx,auto?-.21+.09*cos(t):my,auto?(t<.79||t>7&&t<8.1):held)
+ fly(b,min(left,1/120),auto?-.18*Math.exp(-((t-.62)**2)/.7)+.033*sin(t*1.4):mx,auto?-.07+.15*cos(t*1.6):my,auto?(t<.71||t>5.2&&t<6.25||t>10.8&&t<12.03):held,true)
  }
  let {p,pitch,yaw,fold,roll}=b
- f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.53;f.rotation.x=pitch
- c.rotation.set(pitch*.57-.131,-yaw,-roll*.085,'YXZ')
+ lag+=(yaw-lag)*(1-Math.exp(-dt*7))
+ back+=(max(0,.94-fold)-back)*(1-Math.exp(-dt*3.4))
+ f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.53*(1-back);f.rotation.x=pitch
+ c.rotation.set(pitch*.49-.15,-lag,-roll*.085,'YXZ')
  c.position.copy(p).add(new V(.22,.122,.329).applyQuaternion(c.quaternion))
  c.fov=52+.16*(b.speed-18);c.updateProjectionMatrix()
- drone.position.set(5.9+3*sin(.74*t)-5*t,84.1-8*sin(.37*t)-.96*t,-16-19*t)
+ let lead=16+5*sin(1.4*t)
+ drone.position.set(5.9+lead*sin(yaw)-4*sin(t*1.64),-4.9+pitch*6+1.32+1.6*sin(t),-lead*cos(yaw)).add(p)
  drone.rotation.set(.07,.45+.27*sin(t),-.18*cos(t))
  water(t);tow(t)
  r.render(s,c)
@@ -88,5 +91,6 @@ async function launch(){
  if(active||review)requestAnimationFrame(draw)
  }
  window.redraw=draw;draw(performance.now())
+ window.kick=()=>{last=0;active=false;requestAnimationFrame(draw)}
  if(!review&&!active)onpointerdown=()=>{held=true;active=true;requestAnimationFrame(draw)}
 }

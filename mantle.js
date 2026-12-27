@@ -9,13 +9,13 @@ export async function mantle(){
  sh.vertexShader='varying vec2 vane;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvane=uv;')
  sh.fragmentShader='varying vec2 vane;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float u=abs(2.*vane.x-1.),v=vane.y;
- if(v>0.)diffuseColor.rgb*=.93+.10*sin(440.*v+39.*u)+.22*exp(-u*93.)+.32*pow(u,9.);
+ if(v>0.)diffuseColor.rgb*=1.03+.19*sin(440.*v+39.*u)+.22*exp(-u*93.)+.47*pow(u,9.);
  `)
  }
  f.frustumCulled=false
  scene.pose=(t,d,roll,grab=0,stroke=0)=>{
  scene.rotation.z=roll
- bone('neck').rotation.set(.035*d-.08*grab,.7*roll,-.39+.06*Math.sin(t*2))
+ bone('neck').rotation.set(-.08*d-.08*grab,.7*roll,-.39+.06*Math.sin(t*2))
  bone('tail').rotation.x=-.07+.09*Math.sin(t*3)
  for(let s of [-1,1]){
  let j=s>0?'R':'L',wave=stroke*.4*Math.sin(t*14)+.068*Math.sin(t*3)

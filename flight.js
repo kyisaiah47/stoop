@@ -12,16 +12,17 @@ export const arches=[[34,0,38],[-74,-136,46]]
 export function pilot(){
  return {p:new V(32,63,137),yaw:0,roll:0,pitch:0,speed:21,t:0,stroke:0,fold:0,hits:0,wind:0}
 }
-export function fly(b,dt,x,y,down){
+export function fly(b,dt,x,y,down,coastal=false){
  b.t+=dt
  let {p,speed}=b
  let radius=hypot(p.x,p.z),gust=T.MathUtils.smoothstep(radius,185,224)
+ if(coastal)gust=0
  let home=atan2(-p.x,p.z)-b.yaw
  let turn=x*(1-gust)+Math.sign(sin(home)||1)*gust*1.45
  if(cos(home)>.65)turn=x*.35+sin(home)
- if(radius<185)turn=x
+ if(radius<185||coastal)turn=x
  const ease=(k,t,n)=>b[k]+=(t-b[k])*(1-exp(-n*dt))
- for(let [a,z,r,h] of rocks){
+ if(!coastal)for(let [a,z,r,h] of rocks){
  const dx=a-p.x,dz=z-p.z,d=hypot(dx,dz)
  if(d>r+21||p.y>h+1)continue
  let side=atan2(dx,-dz)-b.yaw
@@ -30,7 +31,7 @@ export function fly(b,dt,x,y,down){
  ease('roll',min(1.25,max(-1.25,turn)),5)
  b.yaw+=b.roll*dt*min(2.1,38/speed)
  let lift=0
- for(let [a,z] of updrafts)lift=max(lift,1-T.MathUtils.smoothstep(hypot(p.x-a,p.z-z),6,28))
+ if(!coastal)for(let [a,z] of updrafts)lift=max(lift,1-T.MathUtils.smoothstep(hypot(p.x-a,p.z-z),6,28))
  b.lift=lift
  ease('fold',down?1:0,down?4:7)
  let angle=down?-.93-y*.31:-.095-y*.74+min(.61,(speed-20)*.045)
@@ -44,7 +45,7 @@ export function fly(b,dt,x,y,down){
  if(p.y<1.1){p.y=1.1;b.pitch=down?0:.09}
  const step=dt*speed*cos(b.pitch)
  p.x+=step*sin(b.yaw)+dt*(b.wind-gust*p.x*.13);p.z-=step*cos(b.yaw)+dt*gust*p.z*.13
- for(let [a,z,r,h] of rocks){
+ if(!coastal)for(let [a,z,r,h] of rocks){
  let dx=p.x-a,dz=p.z-z,d=hypot(dx,dz)
  if(d<r+1&&p.y<h+1){
  p.x=a+dx*(r+1)/d;p.z=z+dz*(r+1)/d
@@ -52,7 +53,7 @@ export function fly(b,dt,x,y,down){
  if(cos(out)<0){b.yaw+=Math.sign(sin(out)||1)*(Math.acos(cos(out))-1.18);b.speed*=.76;b.hits++}
  }
  }
- for(let [a,z,h] of arches)if(Math.abs(p.x-a)<29&&Math.abs(p.z-z)<10&&Math.abs(p.y-h)<8){
+ if(!coastal)for(let [a,z,h] of arches)if(Math.abs(p.x-a)<29&&Math.abs(p.z-z)<10&&Math.abs(p.y-h)<8){
  p.y=h+Math.sign(p.y-h||1)*8;b.pitch=0;b.hits++
  }
 }
