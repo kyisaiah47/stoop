@@ -7,7 +7,7 @@ r.setSize(1920,1080,false)
 r.domElement.style='width:min(100vw,177.77778vh);height:auto;display:block;margin:auto'
 document.body.append(r.domElement)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
-s.fog=new T.FogExp2(0xb7cee5,.0026)
+s.fog=new T.FogExp2(0xb7cee5,.002)
 const sun=new T.DirectionalLight(0xffdfb3,2.87)
 sun.position.set(-150,151,-123);sun.castShadow=true
 sun.shadow.mapSize.set(2048,2048)
@@ -15,6 +15,7 @@ Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,
 sun.shadow.normalBias=.22
 s.add(sun,sun.target,new T.HemisphereLight(0xd9e8ff,0x9aaec7,1.65))
 let water=coast(s)
+const ready= new Promise(resolve=>T.DefaultLoadingManager.onLoad=resolve)
 const drone=new T.Group()
 s.add(drone)
 function part(g,col,x,y,z){
@@ -43,7 +44,7 @@ function tow(t){
  a.needsUpdate=true;silk.computeVertexNormals()
 }
 export async function start(){
- const f=await mantle();s.add(f)
+ const f=await mantle();await ready;s.add(f)
  let b=pilot(),mx=0,my=0,held=false,last=0,active=location.search.includes('play'),frames=[]
  b.p.set(0,89,0);b.speed=18;b.pitch=-.22;b.fold=.94
  onpointerdown=()=>{held=true;active=true}
@@ -60,9 +61,9 @@ export async function start(){
  fly(b,min(left,1/120),auto?-.025+.018*sin(t):mx,auto?-.21+.09*cos(t):my,auto?(t<.79||t>7&&t<8.1):held)
  }
  let {p,pitch,yaw,fold,roll}=b
- f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.32;f.rotation.x=pitch
+ f.position.copy(p);f.pose(t,fold,-roll*.91,0,b.stroke);f.rotation.order='YXZ';f.rotation.y=-yaw-.53;f.rotation.x=pitch
  c.rotation.set(pitch*.57-.131,-yaw,-roll*.085,'YXZ')
- c.position.copy(p).add(new V(.205,.155,.40).applyQuaternion(c.quaternion))
+ c.position.copy(p).add(new V(.23,.139,.37).applyQuaternion(c.quaternion))
  c.fov=52+.16*(b.speed-18);c.updateProjectionMatrix()
  drone.position.set(5.55+3*sin(.74*t)-5*t,84.1-8*sin(.37*t)-.96*t,-16-19*t)
  drone.rotation.set(.07,.27*sin(t),-.18*cos(t))

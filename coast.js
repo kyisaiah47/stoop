@@ -1,3 +1,5 @@
+import chalk from './art/chalk.jpg'
+import cut from './art/cut.jpg'
 import * as THREE from 'three'
 import * as T from 'three'
 const U={}
@@ -63,17 +65,26 @@ export function coast(s){
  for(let j=0;j<=136;j++){
  let v=j/132,y=v*height(z)-2+sin(z*.17+v*2)*.47
  let crack=pow(abs(sin(y*.29+sin(.04*z)+.16*sin(z*.38))),12)
- let x=shore(z)+3*sin(y*.09+z*.05)+2*sin(z*.42+sin(.07*y))+1.4*crack+rand()*.67
+ let x=shore(z)+3.7*sin(y*.054+z*.056)+2.8*Math.tanh(2.7*sin(z*.27+.46*sin(.12*y)))+.6*crack+.63*Math.tanh(4*sin(.41*y+.06*z))+.35*rand()
  if(j>132){x+=(j-132)*31;y=height(z)-1}
  let k=verts.length/3
  verts.push(x,y,z)
- col.set(j>132?0x898148:0xd8ba95).multiplyScalar((.84+.24*rand()-.4*crack)*(.7+.3*v))
+ col.set(j>132?0x898148:0xfff9f2).multiplyScalar((.84+.24*rand()-.19*crack)*(.7+.3*v))
  cols.push(...col.toArray())
  if(i*j)faces.push(k-138,k-137,k,k-138,k,k-1)
  }
  }
  geo.setIndex(faces);geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.computeVertexNormals()
- const stone=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:1})
+ const tex=src=>{
+ const m=new T.TextureLoader().load(src)
+ m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=4
+ return m
+ }
+ const map=tex(chalk);map.colorSpace=T.SRGBColorSpace
+ const uv=[]
+ for(let i=0;i<verts.length;i+=3)uv.push((verts[i+2]+.28*verts[i])/37,verts[i+1]/37)
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ const stone=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:1,map,normalMap:tex(cut),normalScale:new T.Vector2(.72,.72)})
  stone.onBeforeCompile=sh=>{
  sh.uniforms.uNf=U.uNf
  sh.vertexShader='varying vec3 cliff;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncliff=position;')
@@ -95,8 +106,8 @@ export function coast(s){
  }
  group.castShadow=group.receiveShadow=true;s.add(group)
  }
- swarm(640,new T.DodecahedronGeometry(1,0),0xb2a18a,(m,z,r)=>{
- let a=.5+r**4*8;m.position.set(shore(z)-rand()**3*16,0,z);m.scale.set(a,a*1.23,a*.91)
+ swarm(640,new T.DodecahedronGeometry(1,2),0xb2a18a,(m,z,r)=>{
+ let a=.5+r**4*8;m.position.set(shore(z)-rand()**3*16,0,z);m.scale.set(a,a*(.6+rand()),a*.91);m.rotation.z=rand()*.7
  })
  swarm(2400,new T.IcosahedronGeometry(1,0),0x898338,(m,z,r)=>{
  m.position.set(shore(z)+rand()*19,height(z)-1,z);m.scale.set(r*4,r*2.6,r*3)
